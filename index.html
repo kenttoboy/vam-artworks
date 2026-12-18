@@ -102,6 +102,86 @@ function closeLightbox() {
     document.body.style.overflow = '';
 }
 </script>
+// === Open All Artists List ===
+function openArtistList() {
+  document.getElementById('artistListModal').style.display = 'flex';
+  buildArtistList();
+}
+
+// === Close All Artists List ===
+function closeArtistList() {
+  document.getElementById('artistListModal').style.display = 'none';
+}
+
+// === Build Artist List ===
+function buildArtistList() {
+  const uniqueArtists = [];
+  const seen = new Set();
+  
+  artworks.forEach(art => {
+    if (!seen.has(art.artistName)) {
+      seen.add(art.artistName);
+      uniqueArtists.push({
+        name: art.artistName,
+        count: artworks.filter(a => a.artistName === art.artistName).length
+      });
+    }
+  });
+  
+  uniqueArtists.sort((a, b) => a.name.localeCompare(b.name));
+  renderArtistList(uniqueArtists);
+}
+
+// === Render the List ===
+function renderArtistList(artists) {
+  const container = document.getElementById('artistListContainer');
+  
+  if (artists.length === 0) {
+    container.innerHTML = '<p style="color:#888; text-align:center; padding:1rem;">No artists found</p>';
+    return;
+  }
+  
+  container.innerHTML = artists.map(artist => `
+    <div onclick="filterByArtist('${artist.name.replace(/'/g, "\\'")}')" style="padding:0.8rem; border-bottom:1px solid #eee; cursor:pointer; transition:background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+      <div style="font-weight:500;">${artist.name}</div>
+      <div style="font-size:0.8rem; color:#6b7280;">${artist.count} artwork${artist.count !== 1 ? 's' : ''}</div>
+    </div>
+  `).join('');
+}
+
+// === Search/Filter Artist List ===
+function filterArtistList() {
+  const search = document.getElementById('artistSearchInput').value.toLowerCase();
+  
+  const uniqueArtists = [];
+  const seen = new Set();
+  
+  artworks.forEach(art => {
+    if (!seen.has(art.artistName)) {
+      seen.add(art.artistName);
+      uniqueArtists.push({
+        name: art.artistName,
+        count: artworks.filter(a => a.artistName === art.artistName).length
+      });
+    }
+  });
+  
+  const filtered = uniqueArtists.filter(a => a.name.toLowerCase().includes(search));
+  filtered.sort((a, b) => a.name.localeCompare(b.name));
+  
+  renderArtistList(filtered);
+}
+
+// === Click Artist → Filter Main Page ===
+function filterByArtist(artistName) {
+  closeArtistList();
+  const dropdown = document.getElementById('artistFilter');
+  if (dropdown) {
+    dropdown.value = artistName;
+    applyFilters();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
 
 <header>
     <h1>🎨 VAM Artwork</h1>
@@ -109,10 +189,23 @@ function closeLightbox() {
 </header>
 
 <div class="stats-bar">
-    <div class="stat-card"><div class="stat-num" id="statArtists">3</div><div>Artists</div></div>
-    <div class="stat-card"><div class="stat-num" id="statTotal">99</div><div>Artworks</div></div>
-    <div class="stat-card"><div class="stat-num" id="statInLoc">98</div><div>Available</div></div>
-  <div class="stat-card" onclick="showSoldList()" style="cursor:pointer;"><div class="stat-num" id="statSold">0</div>Sold</div>
+  <div class="stat-card" onclick="openArtistList()" style="cursor:pointer; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
+    <div class="stat-num" id="statArtists">33</div>
+    <div>👆 Tap to View All</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="statTotal">99</div>
+    <div>Artworks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="statInLoc">98</div>
+    <div>Available</div>
+  </div>
+  <div class="stat-card" onclick="showSoldList()" style="cursor:pointer;">
+    <div class="stat-num" id="statSold">0</div>
+    <div>Sold</div>
+  </div>
+</div>
 
 </div>
 
@@ -769,6 +862,19 @@ document.addEventListener('DOMContentLoaded', init);
         </div>
         <button type="submit" style="width:100%; background:#3752ca; color:white; border:none; padding:0.75rem; border-radius:6px; font-size:1rem; font-weight:500; cursor:pointer;">💾 Save Artwork</button>
       </form>
+    </div>
+  </div>
+</div>
+<!-- ALL ARTISTS LIST MODAL -->
+<div id="artistListModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1002; align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:white; border-radius:12px; max-width:450px; width:100%; max-height:85vh; overflow:hidden; display:flex; flex-direction:column;">
+    <div style="background:#3752ca; color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; font-size:1.1rem;">🎨 All Artists Directory</h3>
+      <button onclick="closeArtistList()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div style="padding:1rem 1.5rem;">
+      <input type="text" id="artistSearchInput" placeholder="🔍 Search artist..." oninput="filterArtistList()" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px; margin-bottom:1rem;">
+      <div id="artistListContainer" style="overflow-y:auto; max-height:60vh;"></div>
     </div>
   </div>
 </div>
