@@ -37,6 +37,60 @@
         .hidden{display:none !important}
     </style>
 </head>
+<!-- Lightbox - Click Image to Enlarge -->
+<style>
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    align-items: center;
+    justify-content: center;
+}
+.lightbox.active {
+    display: flex;
+}
+.lightbox img {
+    max-width: 90%;
+    max-height: 85vh;
+    border-radius: 4px;
+}
+.lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightbox-img" src="" alt="Enlarged view">
+</div>
+
+<script>
+function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+}
+</script>
+<!-- End Lightbox Code -->
+
+</body>
+</html>
+
 <body>
     <header>
         <h1>🎨 VAM Artwork</h1>
@@ -218,8 +272,8 @@ let artworks = [
     {"id":"AW096","artistId":"A02","artistName":"Richard Buxani","title":"Whispering Wind","medium":"Copper, Brass & Steel","size":"15\" x 13\" x 9\"","year":2025,"photo":"AW096.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW097","artistId":"A02","artistName":"Richard Buxani","title":"Eagle's Flight","medium":"Copper, Brass & Steel","size":"32\" x 27\" x 19\"","year":2025,"photo":"AW097.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW098","artistId":"A02","artistName":"Richard Buxani","title":"Morning Light","medium":"Copper, Brass & Steel","size":"20\" x 17\" x 12\"","year":2024,"photo":"AW098.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
-      {"id":"AW099","artistId":"A02","artistName":"Richard Buxani","title":"Evening Glow","medium":"Copper, Brass & Steel","size":"22\" x 18\" x 13\"","year":2024,"photo":"AW099.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
-      {"id":"AW100","artistId":"A16","artistName":"Jhomar Sapno","title":"Rubber Tree","medium":"Mixed Media","size":"4' x 2'","year":2022,"photo":"AW100.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW099","artistId":"A02","artistName":"Richard Buxani","title":"Evening Glow","medium":"Copper, Brass & Steel","size":"22\" x 18\" x 13\"","year":2024,"photo":"AW099.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
+    {"id":"AW100","artistId":"A16","artistName":"Jhomar Sapno","title":"Rubber Tree","medium":"Mixed Media","size":"4' x 2'","year":2022,"photo":"AW100.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW101","artistId":"A24","artistName":"Noel Almonte","title":"Goliath's David","medium":"Oil Paint","size":"24\" x 24\"","year":2022,"photo":"AW101.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW102","artistId":"A24","artistName":"Noel Almonte","title":"My Piliar","medium":"Oil Paint","size":"48\" x 36\"","year":2023,"photo":"AW102.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW103","artistId":"A24","artistName":"Noel Almonte","title":"Tinikling Sa Kabukiran","medium":"Oil Painting","size":"36\" x 24\"","year":2023,"photo":"AW103.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
@@ -273,14 +327,14 @@ let artworks = [
     {"id":"AW151","artistId":"A36","artistName":"Doy Kastilyo","title":"Lucky Rooster","medium":"Acrylic On Canvas","size":"24\" x 18\"","year":2024,"photo":"AW151.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW152","artistId":"A36","artistName":"Doy Kastilyo","title":"Rise Of A Phoenix","medium":"Acrylic On Canvas","size":"24\" x 36\"","year":2024,"photo":"AW152.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW153","artistId":"A36","artistName":"Doy Kastilyo","title":"Heart Of A Phoenix","medium":"Acrylic On Canvas","size":"48\" x 24\"","year":2024,"photo":"AW153.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW154","artistId":"A11","artistName":"Elmar Badal","title":"Fruit Vendor","medium":"Acrylic On Canvas","size":"12\" x 12\"","year":2021,"photo":"AW154.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW155","artistId":"A11","artistName":"Elmar Badal","title":"","medium":"Acrylic On Canvas","size":"12\" x 9\"","year":2022,"photo":"AW155.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW156","artistId":"A11","artistName":"Elmar Badal","title":"","medium":"Acrylic On Canvas","size":"12\" x 9\"","year":2022,"photo":"AW156.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW157","artistId":"A11","artistName":"Elmar Badal","title":"Pagmamahal At Pag-Asa","medium":"Acrylic On Canvas","size":"48\" x 36\"","year":2021,"photo":"AW157.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW158","artistId":"A11","artistName":"Elmar Badal","title":"Pangarap Ko Din Lumipad","medium":"Acrylic On Canvas","size":"36\" x 36\"","year":2021,"photo":"AW158.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW159","artistId":"A11","artistName":"Elmar Badal","title":"Playing In The Clouds","medium":"Acrylic On Canvas","size":"24\" x 24\"","year":2022,"photo":"AW159.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW160","artistId":"A11","artistName":"Elmar Badal","title":"Fountain Of Life","medium":"Water Color","size":"22\" x 14\"","year":2022,"photo":"AW160.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-{"id":"AW161","artistId":"A11","artistName":"Elmar Badal","title":"Enjoying Sunny Day","medium":"Acrylic On Canvas","size":"24\" x 24\"","year":2022,"photo":"AW161.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW154","artistId":"A11","artistName":"Elmar Badal","title":"Fruit Vendor","medium":"Acrylic On Canvas","size":"12\" x 12\"","year":2021,"photo":"AW154.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW155","artistId":"A11","artistName":"Elmar Badal","title":"","medium":"Acrylic On Canvas","size":"12\" x 9\"","year":2022,"photo":"AW155.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW156","artistId":"A11","artistName":"Elmar Badal","title":"","medium":"Acrylic On Canvas","size":"12\" x 9\"","year":2022,"photo":"AW156.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW157","artistId":"A11","artistName":"Elmar Badal","title":"Pagmamahal At Pag-Asa","medium":"Acrylic On Canvas","size":"48\" x 36\"","year":2021,"photo":"AW157.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW158","artistId":"A11","artistName":"Elmar Badal","title":"Pangarap Ko Din Lumipad","medium":"Acrylic On Canvas","size":"36\" x 36\"","year":2021,"photo":"AW158.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW159","artistId":"A11","artistName":"Elmar Badal","title":"Playing In The Clouds","medium":"Acrylic On Canvas","size":"24\" x 24\"","year":2022,"photo":"AW159.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW160","artistId":"A11","artistName":"Elmar Badal","title":"Fountain Of Life","medium":"Water Color","size":"22\" x 14\"","year":2022,"photo":"AW160.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW161","artistId":"A11","artistName":"Elmar Badal","title":"Enjoying Sunny Day","medium":"Acrylic On Canvas","size":"24\" x 24\"","year":2022,"photo":"AW161.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
 {"id":"AW162","artistId":"A11","artistName":"Elmar Badal","title":"Si Inay At Itay Bayaning Tunay","medium":"Acrylic On Canvas","size":"24\" x 18\"","year":2021,"photo":"AW162.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
 {"id":"AW163","artistId":"A11","artistName":"Elmar Badal","title":"Gandang Likas","medium":"Acrylic On Canvas","size":"12\" x 12\"","year":2021,"photo":"AW163.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
 {"id":"AW164","artistId":"A11","artistName":"Elmar Badal","title":"Perfectly Beautiful","medium":"Acrylic On Canvas","size":"12\" x 12\"","year":2021,"photo":"AW164.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
@@ -401,8 +455,7 @@ function renderArtworks(reset = false) {
     
     card.innerHTML = `
       <div class="artwork-img">
-        <img src="${art.photo}" alt="${art.title || 'Artwork'}" onerror="this.style.display='none';this.parentElement.innerHTML='📷 Image'">
-      </div>
+<img src="${art.photo}" alt="${art.title || 'Artwork'}" onclick="openLightbox('${art.photo}')" onerror="this.style.display='none'">
       <div class="artwork-body">
         <div class="artwork-title">${art.title || 'Untitled'}</div>
         <div class="artwork-meta">
