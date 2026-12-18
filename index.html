@@ -707,8 +707,10 @@ function saveNewArtwork(e) {
   
   alert('✅ Artwork added successfully!\n\n📌 Artwork ID: ' + newArt.id + '\n📸 Don\'t forget to upload: ' + newArt.id + '.jpg to your GitHub images folder');
 }
-    
+
+document.addEventListener('DOMContentLoaded', init);
 </script>
+
 <!-- SOLD HISTORY LIST MODAL -->
 <div id="soldListModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
   <div style="background:white; border-radius:12px; max-width:500px; width:100%; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
@@ -718,7 +720,9 @@ function saveNewArtwork(e) {
     </div>
     <div id="soldListContent" style="padding:1rem 1.5rem; overflow-y:auto; flex:1;"></div>
   </div>
-    <!-- ADD NEW ARTWORK FORM MODAL -->
+</div>
+
+<!-- ADD NEW ARTWORK FORM MODAL -->
 <div id="addArtworkModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1001; align-items:center; justify-content:center; padding:1rem;">
   <div style="background:white; border-radius:12px; max-width:450px; width:100%; max-height:90vh; overflow:hidden; display:flex; flex-direction:column;">
     <div style="background:#3752ca; color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
@@ -769,8 +773,5 @@ function saveNewArtwork(e) {
   </div>
 </div>
 
-</div>
-    
 </body>
 </html>
-
