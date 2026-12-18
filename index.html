@@ -559,8 +559,32 @@ function exportCSV() {
     a.click();
     URL.revokeObjectURL(url);
 }
+// === Toggle Sold/Available — Click to change! ===
+function toggleSold(artworkId) {
+  const art = artworks.find(a => a.id === artworkId);
+  if (art) {
+    art.sold = !art.sold;
+    localStorage.setItem('vamArtworks', JSON.stringify(artworks));
+    renderArtworks(true);
+    updateStats();
+  }
+}
+
+// === Remember saved status when page opens ===
+const saved = localStorage.getItem('vamArtworks');
+if (saved) {
+  try {
+    const savedData = JSON.parse(saved);
+    savedData.forEach(savedArt => {
+      const original = artworks.find(a => a.id === savedArt.id);
+      if (original) original.sold = savedArt.sold;
+    });
+  } catch(e) {}
+}
 
 document.addEventListener('DOMContentLoaded', init);
+
 </script>
 </body>
 </html>
+
