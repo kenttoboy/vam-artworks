@@ -450,12 +450,12 @@ let artworks = [
     {"id":"AW244","artistId":"A31","artistName":"Bernardo Glomar","title":"Tayog","medium":"Brass On Stone","size":"21\" x 18\" x 39\"","year":2023,"photo":"AW244.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW245","artistId":"A31","artistName":"Bernardo Glomar","title":"Bakawan","medium":"Brass On Stone","size":"15\" x 9\" x 21\"","year":2023,"photo":"AW245.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW246","artistId":"A31","artistName":"Bernardo Glomar","title":"Bakawan","medium":"Brass On Stone","size":"9\" x 8\" x 17\"","year":2023,"photo":"AW246.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false}
-    ];
+    ]; // ← This closes the artworks array
+     
 let currentPage = 0;
 const ITEMS_PER_PAGE = 12;
 let filtered = [];
 
-// === Initialize ===
 function init() {
   filtered = [...artworks];
   currentPage = 0;
@@ -464,7 +464,6 @@ function init() {
   setupFilters();
 }
 
-// === Render Artworks ===
 function renderPage() {
   const grid = document.getElementById('artworksGrid');
   const start = currentPage * ITEMS_PER_PAGE;
@@ -498,20 +497,14 @@ function renderPage() {
   document.getElementById('filteredCount').textContent = filtered.length;
   
   const loadMoreBtn = document.getElementById('loadMoreBtn');
-  if (end >= filtered.length) {
-    loadMoreBtn.style.display = 'none';
-  } else {
-    loadMoreBtn.style.display = 'inline-block';
-  }
+  loadMoreBtn.style.display = end >= filtered.length ? 'none' : 'inline-block';
 }
 
-// === Load More ===
 document.getElementById('loadMoreBtn')?.addEventListener('click', () => {
   currentPage++;
   renderPage();
 });
 
-// === Update Stats ===
 function updateStats() {
   const uniqueArtists = new Set(artworks.map(a => a.artistName)).size;
   const total = artworks.length;
@@ -524,7 +517,6 @@ function updateStats() {
   document.getElementById('statSold').textContent = sold;
 }
 
-// === Setup Filters ===
 function setupFilters() {
   document.getElementById('searchInput')?.addEventListener('input', applyFilters);
   document.getElementById('searchTitle')?.addEventListener('input', applyFilters);
@@ -533,7 +525,6 @@ function setupFilters() {
   document.getElementById('statusFilter')?.addEventListener('change', applyFilters);
 }
 
-// === Apply All Filters ===
 function applyFilters() {
   const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase();
   const searchTitle = (document.getElementById('searchTitle')?.value || '').toLowerCase();
@@ -559,7 +550,6 @@ function applyFilters() {
   renderPage();
 }
 
-// === Export CSV ===
 document.getElementById('exportBtn')?.addEventListener('click', () => {
   const headers = ['ID','Artist','Title','Medium','Size','Year','AP Price','GP Price','Location','Status'];
   const rows = filtered.map(a => [
@@ -575,7 +565,7 @@ document.getElementById('exportBtn')?.addEventListener('click', () => {
   a.click();
   URL.revokeObjectURL(url);
 });
-     
+
 // === Show All Artists List ===
 function openArtistList() {
   const artists = [...new Set(artworks.map(a => a.artistName))].sort();
@@ -592,9 +582,9 @@ function showSoldList() {
   const list = sold.map(a => a.id + ' — ' + a.title + ' (' + a.artistName + ')').join('\n');
   alert(sold.length + ' Sold Artworks:\n' + list);
 }
-     
-// === Start everything! ===
+
 init();
+
 
 
 
