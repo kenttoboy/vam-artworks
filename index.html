@@ -511,8 +511,11 @@ function renderArtworks(reset = false) {
                     </div>
                 </div>
                 <div><strong>Location:</strong> ${art.location}</div>
-                <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}">
-                    ${art.sold ? '✕ Sold' : '✓ Available'}
+               <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}" 
+      onclick="toggleSold('${art.id}')" style="cursor:pointer;">
+  ${art.sold ? ' ✓ Sold' : ' ✓ Available'}
+</span>
+
                 </span>
             </div>
         `;
