@@ -112,7 +112,10 @@ function closeLightbox() {
     <div class="stat-card"><div class="stat-num" id="statArtists">3</div><div>Artists</div></div>
     <div class="stat-card"><div class="stat-num" id="statTotal">99</div><div>Artworks</div></div>
     <div class="stat-card"><div class="stat-num" id="statInLoc">98</div><div>Available</div></div>
-    <div class="stat-card"><div class="stat-num" id="statSold">1</div><div>Sold</div></div>
+  <div class="stat-card" onclick="showSoldList()" style="cursor:pointer;"><div class="stat-num" id="statSold">0</div>Sold</div>
+
+</div>
+
 </div>
 
 <div class="search-bar">
@@ -626,7 +629,53 @@ if (saved) {
 
 document.addEventListener('DOMContentLoaded', init);
 
+// === Show Full Sold History List ===
+function showSoldList() {
+  const saved = localStorage.getItem('vamArtworks');
+  let displayArtworks = artworks;
+  if (saved) {
+    try { displayArtworks = JSON.parse(saved); } catch(e) {}
+  }
+  
+  const soldItems = displayArtworks.filter(a => a.sold);
+  const modal = document.getElementById('soldListModal');
+  const content = document.getElementById('soldListContent');
+  
+  if (soldItems.length === 0) {
+    content.innerHTML = `<p style="text-align:center; color:#666; padding:2rem;">No artworks have been sold yet.</p>`;
+  } else {
+    content.innerHTML = soldItems.map(art => `
+      <div style="padding:0.75rem 0; border-bottom:1px solid #eee;">
+        <div style="font-weight:bold; font-size:0.95rem;">${art.id} — ${art.title}</div>
+        <div style="font-size:0.85rem; color:#666;">${art.artistName}</div>
+        <div style="font-size:0.8rem; color:#444; margin-top:0.25rem;">
+          👤 Sold by: ${art.soldBy || 'Unknown'}<br>
+          🕐 ${art.soldAt || 'Date not recorded'}
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  modal.style.display = 'flex';
+}
+
+// === Close Sold History List ===
+function closeSoldList() {
+  document.getElementById('soldListModal').style.display = 'none';
+}
+    
 </script>
+<!-- SOLD HISTORY LIST MODAL -->
+<div id="soldListModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:white; border-radius:12px; max-width:500px; width:100%; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
+    <div style="background:var(--primary); color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; font-size:1.1rem;">📋 Sold Artworks History</h3>
+      <button onclick="closeSoldList()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div id="soldListContent" style="padding:1rem 1.5rem; overflow-y:auto; flex:1;"></div>
+  </div>
+</div>
+    
 </body>
 </html>
 
