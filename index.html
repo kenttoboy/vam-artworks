@@ -182,7 +182,8 @@ function closeLightbox() {
         <option value="AP">AP Price</option>
         <option value="GP">GP Price</option>
     </select>
-    <button id="exportBtn" class="btn-gray">📤 Export All</button>
+    <button id="exportBtn" class="btn-gray">Export All</button>
+<button onclick="openAddForm()" style="background:#dc2626; color:white; border:none; padding:0.5rem 1rem; border-radius:6px; cursor:pointer; font-weight:500; margin-left:0.5rem;">➕ Add New Artwork</button>
 </div>
 
 <p style="margin-bottom:.8rem;color:#6b7280">Showing <span id="showingCount">0</span> of <span id="filteredCount">0</span> matching artworks</p>
@@ -663,6 +664,49 @@ function showSoldList() {
 function closeSoldList() {
   document.getElementById('soldListModal').style.display = 'none';
 }
+
+// === Open Add New Artwork Form ===
+function openAddForm() {
+  document.getElementById('addArtworkModal').style.display = 'flex';
+  document.getElementById('addArtworkForm').reset();
+}
+
+// === Close Add New Artwork Form ===
+function closeAddForm() {
+  document.getElementById('addArtworkModal').style.display = 'none';
+}
+
+// === Save New Artwork ===
+function saveNewArtwork(e) {
+  e.preventDefault();
+  
+  const newArt = {
+    id: document.getElementById('newId').value.trim(),
+    artistName: document.getElementById('newArtist').value.trim(),
+    title: document.getElementById('newTitle').value.trim(),
+    medium: document.getElementById('newMedium').value.trim(),
+    size: document.getElementById('newSize').value.trim(),
+    year: parseInt(document.getElementById('newYear').value),
+    priceAP: document.getElementById('newAP').value.trim(),
+    priceGP: document.getElementById('newGP').value.trim() || '0.00',
+    location: document.getElementById('newLocation').value.trim(),
+    photo: 'images/' + document.getElementById('newId').value.trim() + '.jpg',
+    sold: false
+  };
+  
+  if (artworks.find(a => a.id === newArt.id)) {
+    alert('❌ This Artwork ID already exists! Please use a different ID.');
+    return;
+  }
+  
+  artworks.unshift(newArt);
+  localStorage.setItem('vamArtworks', JSON.stringify(artworks));
+  renderArtworks(true);
+  updateStats();
+  closeAddForm();
+  
+  alert('✅ Artwork added successfully!\n\n📌 Artwork ID: ' + newArt.id + '\n📸 Don\'t forget to upload: ' + newArt.id + '.jpg to your GitHub images folder');
+}
     
 </script>
 <!-- SOLD HISTORY LIST MODAL -->
@@ -674,6 +718,57 @@ function closeSoldList() {
     </div>
     <div id="soldListContent" style="padding:1rem 1.5rem; overflow-y:auto; flex:1;"></div>
   </div>
+    <!-- ADD NEW ARTWORK FORM MODAL -->
+<div id="addArtworkModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1001; align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:white; border-radius:12px; max-width:450px; width:100%; max-height:90vh; overflow:hidden; display:flex; flex-direction:column;">
+    <div style="background:#3752ca; color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; font-size:1.1rem;">➕ Add New Artwork</h3>
+      <button onclick="closeAddForm()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div style="padding:1rem 1.5rem; overflow-y:auto;">
+      <form id="addArtworkForm" onsubmit="saveNewArtwork(event)">
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Artwork ID</label>
+          <input type="text" id="newId" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Artist Name</label>
+          <input type="text" id="newArtist" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Title</label>
+          <input type="text" id="newTitle" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Medium</label>
+          <input type="text" id="newMedium" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Size</label>
+          <input type="text" id="newSize" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Year</label>
+          <input type="number" id="newYear" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">AP Price</label>
+          <input type="text" id="newAP" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">GP Price</label>
+          <input type="text" id="newGP" value="0.00" style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Location</label>
+          <input type="text" id="newLocation" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <button type="submit" style="width:100%; background:#3752ca; color:white; border:none; padding:0.75rem; border-radius:6px; font-size:1rem; font-weight:500; cursor:pointer;">💾 Save Artwork</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 </div>
     
 </body>
