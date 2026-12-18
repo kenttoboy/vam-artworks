@@ -453,8 +453,136 @@ let artworks = [
     {"id":"AW243","artistId":"A31","artistName":"Bernardo Glomar","title":"Airgun Fishing","medium":"Brass On Stone","size":"18\" x 24\" x 27\"","year":0,"photo":"AW243.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW244","artistId":"A31","artistName":"Bernardo Glomar","title":"Tayog","medium":"Brass On Stone","size":"21\" x 18\" x 39\"","year":2023,"photo":"AW244.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW245","artistId":"A31","artistName":"Bernardo Glomar","title":"Bakawan","medium":"Brass On Stone","size":"15\" x 9\" x 21\"","year":2023,"photo":"AW245.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-    {"id":"AW246","artistId":"A31","artistName":"Bernardo Glomar","title":"Bakawan","medium":"Brass On Stone","size":"9\" x 8\" x 17\"","year":2023,"photo":"AW246.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false}];
-];
+    {"id":"AW246","artistId":"A31","artistName":"Bernardo Glomar","title":"Bakawan","medium":"Brass On Stone","size":"9\" x 8\" x 17\"","year":2023,"photo":"AW246.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false}
+    ];
+let currentPage = 0;
+const ITEMS_PER_PAGE = 12;
+let filtered = [];
+
+// === Initialize ===
+function init() {
+  filtered = [...artworks];
+  currentPage = 0;
+  renderPage();
+  updateStats();
+  setupFilters();
+}
+
+// === Render Artworks ===
+function renderPage() {
+  const grid = document.getElementById('artworksGrid');
+  const start = currentPage * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  const pageItems = filtered.slice(start, end);
+  
+  grid.innerHTML = pageItems.map(art => `
+    <div class="artwork-card ${art.sold ? 'sold' : ''}">
+      <div class="artwork-img" onclick="openLightbox('${art.photo}')">
+        <img src="${art.photo}" alt="${art.title || 'Untitled'}" loading="lazy" onerror="this.style.display='none';">
+      </div>
+      <div class="artwork-body">
+        <div class="artwork-title">${art.title || 'Untitled'}</div>
+        <div class="artwork-meta">
+          <div><strong>${art.artistName}</strong></div>
+          <div>${art.medium || '—'}</div>
+          <div>${art.size || '—'}</div>
+          <div>${art.year > 0 ? art.year : '—'}</div>
+          ${art.priceAP && art.priceAP !== '0.00' ? `<div class="price-line">AP: ₱${art.priceAP}</div>` : ''}
+          ${art.priceGP && art.priceGP !== '0.00' ? `<div class="price-line">GP: ₱${art.priceGP}</div>` : ''}
+          <div>📍 ${art.location || '—'}</div>
+        </div>
+        <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}">
+          ${art.sold ? '❌ Sold' : '✅ Available'}
+        </span>
+      </div>
+    </div>
+  `).join('');
+  
+  document.getElementById('showingCount').textContent = start + pageItems.length;
+  document.getElementById('filteredCount').textContent = filtered.length;
+  
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  if (end >= filtered.length) {
+    loadMoreBtn.style.display = 'none';
+  } else {
+    loadMoreBtn.style.display = 'inline-block';
+  }
+}
+
+// === Load More ===
+document.getElementById('loadMoreBtn')?.addEventListener('click', () => {
+  currentPage++;
+  renderPage();
+});
+
+// === Update Stats ===
+function updateStats() {
+  const uniqueArtists = new Set(artworks.map(a => a.artistName)).size;
+  const total = artworks.length;
+  const available = artworks.filter(a => !a.sold).length;
+  const sold = artworks.filter(a => a.sold).length;
+  
+  document.getElementById('statArtists').textContent = uniqueArtists;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statInLoc').textContent = available;
+  document.getElementById('statSold').textContent = sold;
+}
+
+// === Setup Filters ===
+function setupFilters() {
+  document.getElementById('searchInput')?.addEventListener('input', applyFilters);
+  document.getElementById('searchTitle')?.addEventListener('input', applyFilters);
+  document.getElementById('artistFilter')?.addEventListener('change', applyFilters);
+  document.getElementById('locationFilter')?.addEventListener('change', applyFilters);
+  document.getElementById('statusFilter')?.addEventListener('change', applyFilters);
+}
+
+// === Apply All Filters ===
+function applyFilters() {
+  const searchText = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const searchTitle = (document.getElementById('searchTitle')?.value || '').toLowerCase();
+  const artistVal = document.getElementById('artistFilter')?.value || '';
+  const locVal = document.getElementById('locationFilter')?.value || '';
+  const statusVal = document.getElementById('statusFilter')?.value || '';
+  
+  filtered = artworks.filter(art => {
+    if (searchText && !art.artistName.toLowerCase().includes(searchText)) return false;
+    if (searchTitle && !(
+      (art.title || '').toLowerCase().includes(searchTitle) ||
+      (art.medium || '').toLowerCase().includes(searchTitle) ||
+      (art.size || '').toLowerCase().includes(searchTitle)
+    )) return false;
+    if (artistVal && art.artistId !== artistVal) return false;
+    if (locVal && art.location !== locVal) return false;
+    if (statusVal === 'available' && art.sold) return false;
+    if (statusVal === 'sold' && !art.sold) return false;
+    return true;
+  });
+  
+  currentPage = 0;
+  renderPage();
+}
+
+// === Export CSV ===
+document.getElementById('exportBtn')?.addEventListener('click', () => {
+  const headers = ['ID','Artist','Title','Medium','Size','Year','AP Price','GP Price','Location','Status'];
+  const rows = filtered.map(a => [
+    a.id, a.artistName, a.title, a.medium, a.size, a.year,
+    a.priceAP, a.priceGP, a.location, a.sold ? 'Sold' : 'Available'
+  ]);
+  const csv = [headers,...rows].map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `VAM-Artworks-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// === Start everything! ===
+init();
+
 
 
 const BATCH_SIZE = 12;
