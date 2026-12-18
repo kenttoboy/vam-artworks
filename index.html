@@ -39,6 +39,13 @@
   opacity: 0.8;
   margin-top: 4px;
   font-style: italic;
+  .sold-at {
+  font-size: 0.75rem;
+  color: var(--text);
+  opacity: 0.6;
+  margin-top: 2px;
+}
+          
 }
 
         .load-more{text-align:center;margin:1rem 0 2rem}
@@ -523,6 +530,7 @@ function renderArtworks(reset = false) {
 onclick="toggleSold('${art.id}')" style="cursor:pointer;">
 ${art.sold ? '✓ Sold' : '✓ Available'}</span>
 ${art.sold && art.soldBy ? `<div class="sold-by">Sold by: ${art.soldBy}</div>` : ''}
+${art.sold && art.soldAt ? `<div class="sold-at">${art.soldAt}</div>` : ''}
 
 </span>
 
@@ -578,22 +586,29 @@ function toggleSold(artworkId) {
       // Marking as SOLD — ask for name
       const sellerName = prompt('Who is marking this as Sold?\nEnter your name:');
       if (sellerName === null) {
-        // User clicked Cancel — don't change anything
-        return;
+        return; // User clicked Cancel
       }
       art.sold = true;
       art.soldBy = sellerName.trim() || 'Unknown';
+      art.soldAt = new Date().toLocaleString('en-PH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     } else {
-      // Marking back as AVAILABLE — remove the "Sold by" name
+      // Marking back as AVAILABLE
       art.sold = false;
       delete art.soldBy;
+      delete art.soldAt;
     }
-    
-    // Save to browser memory
-    localStorage.setItem('vamArtworks', JSON.stringify(artworks));
+       localStorage.setItem('vamArtworks', JSON.stringify(artworks));
     renderArtworks(true);
-    updateStats();
-  }
+    updateStats();    
+}
+
+      
 }
 
 
