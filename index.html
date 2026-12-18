@@ -117,7 +117,6 @@ function closeArtistList() {
 function buildArtistList() {
   const uniqueArtists = [];
   const seen = new Set();
-  
   artworks.forEach(art => {
     if (!seen.has(art.artistName)) {
       seen.add(art.artistName);
@@ -127,7 +126,6 @@ function buildArtistList() {
       });
     }
   });
-  
   uniqueArtists.sort((a, b) => a.name.localeCompare(b.name));
   renderArtistList(uniqueArtists);
 }
@@ -135,16 +133,14 @@ function buildArtistList() {
 // === Render the List ===
 function renderArtistList(artists) {
   const container = document.getElementById('artistListContainer');
-  
   if (artists.length === 0) {
     container.innerHTML = '<p style="color:#888; text-align:center; padding:1rem;">No artists found</p>';
     return;
   }
-  
   container.innerHTML = artists.map(artist => `
-    <div onclick="filterByArtist('${artist.name.replace(/'/g, "\\'")}')" style="padding:0.8rem; border-bottom:1px solid #eee; cursor:pointer; transition:background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+    <div onclick="filterByArtist('${artist.name.replace(/'/g, "\\'")}')" style="padding:0.8rem; border-bottom:1px solid #eee; cursor:pointer;">
       <div style="font-weight:500;">${artist.name}</div>
-      <div style="font-size:0.8rem; color:#6b7280;">${artist.count} artwork${artist.count !== 1 ? 's' : ''}</div>
+      <div style="font-size:0.8rem; color:#666;">${artist.count} artwork${artist.count !== 1 ? 's' : ''}</div>
     </div>
   `).join('');
 }
@@ -152,10 +148,8 @@ function renderArtistList(artists) {
 // === Search/Filter Artist List ===
 function filterArtistList() {
   const search = document.getElementById('artistSearchInput').value.toLowerCase();
-  
   const uniqueArtists = [];
   const seen = new Set();
-  
   artworks.forEach(art => {
     if (!seen.has(art.artistName)) {
       seen.add(art.artistName);
@@ -165,10 +159,8 @@ function filterArtistList() {
       });
     }
   });
-  
   const filtered = uniqueArtists.filter(a => a.name.toLowerCase().includes(search));
   filtered.sort((a, b) => a.name.localeCompare(b.name));
-  
   renderArtistList(filtered);
 }
 
@@ -181,6 +173,8 @@ function filterByArtist(artistName) {
     applyFilters();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+}
+
 }
 
 <header>
