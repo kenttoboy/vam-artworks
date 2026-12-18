@@ -254,127 +254,139 @@ let artworks = [
 ];
 
 let
-
-
-let filtered = [...artworks].sort(() => Math.random() - 0.5);
-let displayedCount = 0;
 const BATCH_SIZE = 12;
+let filtered = [];
+let displayedCount = 0;
 
-// Update stats
+function init() {
+    filtered = [...artworks];
+    updateStats();
+    renderArtworks(true);
+    attachEvents();
+}
+
 function updateStats() {
-  const uniqueArtists = new Set(artworks.map(a => a.artistId)).size;
-  const total = artworks.length;
-  const sold = artworks.filter(a => a.sold).length;
-  const avail = total - sold;
-  
-  document.getElementById('statArtists').textContent = uniqueArtists;
-  document.getElementById('statTotal').textContent = total;
-  document.getElementById('statInLoc').textContent = avail;
-  document.getElementById('statSold').textContent = sold;
+    const uniqueArtists = new Set(artworks.map(a => a.artistId)).size;
+    const total = artworks.length;
+    const sold = artworks.filter(a => a.sold).length;
+    document.getElementById('statArtists').textContent = uniqueArtists;
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statInLoc').textContent = total - sold;
+    document.getElementById('statSold').textContent = sold;
 }
 
-// Render artwork cards
-function renderArtworks(reset = false) {
-  const grid = document.getElementById('artworksGrid');
-  if (reset) {
-    grid.innerHTML = '';
-    displayedCount = 0;
-  }
-  
-  const toShow = filtered.slice(displayedCount, displayedCount + BATCH_SIZE);
-  
-  toShow.forEach(art => {
-    const card = document.createElement('div');
-    card.className = `artwork-card ${art.sold ? 'sold' : ''}`;
-    
-    card.innerHTML = `
-      <div class="artwork-img">
-<img src="${art.photo}" alt="${art.title || 'Artwork'}" onclick="openLightbox('${art.photo}')" onerror="this.style.display='none'">
-      <div class="artwork-body">
-        <div class="artwork-title">${art.title || 'Untitled'}</div>
-        <div class="artwork-meta">
-          <div><strong>Artist:</strong> ${art.artistName}</div>
-          <div><strong>Medium:</strong> ${art.medium || 'N/A'}</div>
-          <div><strong>Size:</strong> ${art.size || 'N/A'}</div>
-          <div><strong>Year:</strong> ${art.year || 'N/A'}</div>
-          <div class="price-line">
-                AP: ₱${art.priceAP}<br>
-                GP: ₱${art.priceGP}
-          </div>
-          <div><strong>Location:</strong> ${art.location}</div>
-        </div>
-        <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}">
-          ${art.sold ? '❌ Sold' : '✅ Available'}
-        </span>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
-  
-  displayedCount += toShow.length;
-  document.getElementById('showingCount').textContent = displayedCount;
-  document.getElementById('filteredCount').textContent = filtered.length;
-  
-  // Show/hide Load More button
-  document.getElementById('loadMoreWrap').classList.toggle('hidden', displayedCount >= filtered.length);
+function attachEvents() {
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('artistFilter').addEventListener('change', applyFilters);
+    document.getElementById('searchTitle').addEventListener('input', applyFilters);
+    document.getElementById('locationFilter').addEventListener('change', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+    document.getElementById('priceFilter').addEventListener('change', applyFilters);
+    document.getElementById('loadMoreBtn').addEventListener('click', () => renderArtworks(false));
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
 }
 
-// Apply all filters
 function applyFilters() {
-  const searchName = document.getElementById('searchInput').value.toLowerCase().trim();
-  const searchTitle = document.getElementById('searchTitle').value.toLowerCase().trim();
-  const artist = document.getElementById('artistFilter').value;
-  const location = document.getElementById('locationFilter').value;
-  const status = document.getElementById('statusFilter').value;
-  const priceType = document.getElementById('priceFilter').value;
-  
-  filtered = artworks.filter(art => {
-    if (searchName && !art.artistName.toLowerCase().includes(searchName)) return false;
-    if (searchTitle) {
-      const text = `${art.title} ${art.medium} ${art.size}`.toLowerCase();
-      if (!text.includes(searchTitle)) return false;
-    }
-    if (artist && art.artistId !== artist) return false;
-    if (location && art.location !== location) return false;
-    if (status === 'sold' && !art.sold) return false;
-    if (status === 'available' && art.sold) return false;
-    if (priceType === 'AP' && art.priceAP === '0.00') return false;
-    if (priceType === 'GP' && art.priceGP === '0.00') return false;
-    return true;
-  }).sort(() => Math.random() - 0.5);
-  
-  renderArtworks(true);
+    const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+    const artistId = document.getElementById('artistFilter').value;
+    const searchTitle = document.getElementById('searchTitle').value.toLowerCase().trim();
+    const location = document.getElementById('locationFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    filtered = artworks.filter(art => {
+        if (searchText && !art.artistName.toLowerCase().includes(searchText)) return false;
+        if (artistId && art.artistId !== artistId) return false;
+        if (searchTitle) {
+            const text = `${art.title} ${art.medium} ${art.size}`.toLowerCase();
+            if (!text.includes(searchTitle)) return false;
+        }
+        if (location && art.location !== location) return false;
+        if (status === 'sold' && !art.sold) return false;
+        if (status === 'available' && art.sold) return false;
+        return true;
+    });
+    
+    document.getElementById('filteredCount').textContent = filtered.length;
+    renderArtworks(true);
 }
 
-// Export to CSV
-document.getElementById('exportBtn').addEventListener('click', () => {
-  const headers = ['ID','Artist ID','Artist Name','Title','Medium','Size','Year','Price AP','Price GP','Location','Status'];
-  const rows = filtered.map(a => [
-    a.id, a.artistId, a.artistName, a.title || 'Untitled', a.medium || '',
-    a.size || '', a.year || '', a.priceAP, a.priceGP, a.location,
-    a.sold ? 'Sold' : 'Available'
-  ]);
-  
-  const csv = [headers, ...rows].map(row => row.map(c => `"${c}"`).join(',')).join('\n');
-  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `artworks_${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
+function renderArtworks(reset = false) {
+    const grid = document.getElementById('artworksGrid');
+    if (reset) {
+        grid.innerHTML = '';
+        displayedCount = 0;
+    }
 
-// Event listeners
-document.getElementById('searchInput').addEventListener('input', applyFilters);
-document.getElementById('searchTitle').addEventListener('input', applyFilters);
-document.getElementById('artistFilter').addEventListener('change', applyFilters);
-document.getElementById('locationFilter').addEventListener('change', applyFilters);
-document.getElementById('statusFilter').addEventListener('change', applyFilters);
-document.getElementById('priceFilter').addEventListener('change', applyFilters);
-document.getElementById('loadMoreBtn').addEventListener('click', () => renderArtworks(false));
+    const toShow = filtered.slice(displayedCount, displayedCount + BATCH_SIZE);
+    
+    toShow.forEach(art => {
+        const card = document.createElement('div');
+        card.className = `artwork-card ${art.sold ? 'sold' : ''}`;
+        
+        card.innerHTML = `
+            <div class="artwork-img">
+                <img src="${art.photo}" alt="${art.title || 'Artwork'}" onclick="openLightbox('${art.photo}')" onerror="this.style.display='none';this.parentElement.innerHTML='📷 Image'">
+            </div>
+            <div class="artwork-body">
+                <div class="artwork-title">${art.title || 'Untitled'}</div>
+                <div class="artwork-meta">
+                    <div><strong>Artist:</strong> ${art.artistName}</div>
+                    <div><strong>Medium:</strong> ${art.medium || 'N/A'}</div>
+                    <div><strong>Size:</strong> ${art.size || 'N/A'}</div>
+                    <div><strong>Year:</strong> ${art.year || 'N/A'}</div>
+                    <div class="price-line">
+                        AP: ₱${art.priceAP}<br>
+                        GP: ₱${art.priceGP}
+                    </div>
+                </div>
+                <div><strong>Location:</strong> ${art.location}</div>
+                <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}">
+                    ${art.sold ? '✕ Sold' : '✓ Available'}
+                </span>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
 
-// Initialize
-updateStats();
-applyFilters();
+    displayedCount += toShow.length;
+    document.getElementById('showingCount').textContent = Math.min(displayedCount, filtered.length);
+    document.getElementById('filteredCount').textContent = filtered.length;
+    
+    // Hide Load More button
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    if (displayedCount >= filtered.length) {
+        loadMoreWrap.classList.add('hidden');
+    } else {
+        loadMoreWrap.classList.remove('hidden');
+    }
+}
+
+function exportCSV() {
+    const headers = ['ID','Artist','Title','Medium','Size','Year','AP Price','GP Price','Location','Sold'];
+    const rows = artworks.map(a => [
+        a.id,
+        a.artistName,
+        `"${a.title}"`,
+        `"${a.medium}"`,
+        `"${a.size}"`,
+        a.year,
+        a.priceAP,
+        a.priceGP,
+        `"${a.location}"`,
+        a.sold ? 'Yes' : 'No'
+    ]);
+    
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'VAM-Artworks.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+document.addEventListener('DOMContentLoaded', init);
 </script>
+</body>
+</html>
