@@ -33,6 +33,14 @@
         .status-badge{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600}
         .status-avail{background:#dcfce7;color:#166534}
         .status-sold{background:#fee2e2;color:#991b1b}
+        .sold-by {
+  font-size: 0.85rem;
+  color: var(--text);
+  opacity: 0.8;
+  margin-top: 4px;
+  font-style: italic;
+}
+
         .load-more{text-align:center;margin:1rem 0 2rem}
         .hidden{display:none !important}
     </style>
@@ -274,8 +282,8 @@ let artworks = [
     {"id":"AW096","artistId":"A02","artistName":"Richard Buxani","title":"Whispering Wind","medium":"Copper, Brass & Steel","size":"15\" x 13\" x 9\"","year":2025,"photo":"AW096.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW097","artistId":"A02","artistName":"Richard Buxani","title":"Eagle's Flight","medium":"Copper, Brass & Steel","size":"32\" x 27\" x 19\"","year":2025,"photo":"AW097.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW098","artistId":"A02","artistName":"Richard Buxani","title":"Morning Light","medium":"Copper, Brass & Steel","size":"20\" x 17\" x 12\"","year":2024,"photo":"AW098.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
-      {"id":"AW099","artistId":"A02","artistName":"Richard Buxani","title":"Evening Glow","medium":"Copper, Brass & Steel","size":"22\" x 18\" x 13\"","year":2024,"photo":"AW099.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
-      {"id":"AW100","artistId":"A16","artistName":"Jhomar Sapno","title":"Rubber Tree","medium":"Mixed Media","size":"4' x 2'","year":2022,"photo":"AW100.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW099","artistId":"A02","artistName":"Richard Buxani","title":"Evening Glow","medium":"Copper, Brass & Steel","size":"22\" x 18\" x 13\"","year":2024,"photo":"AW099.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
+    {"id":"AW100","artistId":"A16","artistName":"Jhomar Sapno","title":"Rubber Tree","medium":"Mixed Media","size":"4' x 2'","year":2022,"photo":"AW100.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW101","artistId":"A24","artistName":"Noel Almonte","title":"Goliath's David","medium":"Oil Paint","size":"24\" x 24\"","year":2022,"photo":"AW101.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW102","artistId":"A24","artistName":"Noel Almonte","title":"My Piliar","medium":"Oil Paint","size":"48\" x 36\"","year":2023,"photo":"AW102.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW103","artistId":"A24","artistName":"Noel Almonte","title":"Tinikling Sa Kabukiran","medium":"Oil Painting","size":"36\" x 24\"","year":2023,"photo":"AW103.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
@@ -512,8 +520,10 @@ function renderArtworks(reset = false) {
                 </div>
                 <div><strong>Location:</strong> ${art.location}</div>
                <span class="status-badge ${art.sold ? 'status-sold' : 'status-avail'}" 
-      onclick="toggleSold('${art.id}')" style="cursor:pointer;">
-  ${art.sold ? ' ✓ Sold' : ' ✓ Available'}
+onclick="toggleSold('${art.id}')" style="cursor:pointer;">
+${art.sold ? '✓ Sold' : '✓ Available'}</span>
+${art.sold && art.soldBy ? `<div class="sold-by">Sold by: ${art.soldBy}</div>` : ''}
+
 </span>
 
                 </span>
@@ -560,15 +570,32 @@ function exportCSV() {
     URL.revokeObjectURL(url);
 }
 // === Toggle Sold/Available — Click to change! ===
+// === Toggle Sold/Available — Click to change + record who sold it! ===
 function toggleSold(artworkId) {
   const art = artworks.find(a => a.id === artworkId);
   if (art) {
-    art.sold = !art.sold;
+    if (!art.sold) {
+      // Marking as SOLD — ask for name
+      const sellerName = prompt('Who is marking this as Sold?\nEnter your name:');
+      if (sellerName === null) {
+        // User clicked Cancel — don't change anything
+        return;
+      }
+      art.sold = true;
+      art.soldBy = sellerName.trim() || 'Unknown';
+    } else {
+      // Marking back as AVAILABLE — remove the "Sold by" name
+      art.sold = false;
+      delete art.soldBy;
+    }
+    
+    // Save to browser memory
     localStorage.setItem('vamArtworks', JSON.stringify(artworks));
     renderArtworks(true);
     updateStats();
   }
 }
+
 
 // === Remember saved status when page opens ===
 const saved = localStorage.getItem('vamArtworks');
