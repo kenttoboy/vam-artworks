@@ -4,134 +4,242 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VAM Artwork</title>
-    <meta name="theme-color" content="#3752ca">
     <style>
-        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-        :root{--primary:#3752ca;--sold:#dc2626;--avail:#16a34a;--light:#f3f4f6;--card:#fff;--text:#1f2937;--border:#e5e7eb}
-        body{background:#f9fafb;color:var(--text);padding:1rem;max-width:1400px;margin:0 auto}
-        header{background:linear-gradient(135deg,#3752ca,#2563db);color:white;padding:1.5rem;border-radius:.75rem;margin-bottom:1.5rem}
-        h1{font-size:1.3rem;margin-bottom:.25rem}
-        .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-bottom:1.25rem}
-        .stat-card{background:white;padding:1rem;border-radius:.6rem;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-        .stat-num{font-size:1.4rem;font-weight:700;color:var(--primary)}
-        .search-bar,.filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
-        input,select,button{padding:.7rem .9rem;border:1px solid var(--border);border-radius:.5rem;font-size:.95rem}
-        input{flex:1;min-width:200px}
-        button{background:var(--primary);color:white;border:none;cursor:pointer}
-        button:hover{background:#2a42b8}
-        .btn-gray{background:#6b7280}
-        .btn-gray:hover{background:#4b5563}
-        .artworks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;margin-bottom:1.5rem}
-        .artwork-card{background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,0.05);transition:.2s;display:flex !important;flex-direction:column !important}
-        .artwork-card.sold{border-color:var(--sold)}
-        .artwork-img{width:100%;height:200px;object-fit:cover;background:#e5e7eb;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:.9rem}
-        .artwork-img img{width:100%;height:100%;object-fit:cover;}
-        .artwork-body{padding:1rem}
-        .artwork-title{font-weight:700;font-size:1rem;margin-bottom:.4rem}
-        .artwork-meta{font-size:.85rem;color:#4b5563;display:grid;gap:.3rem;margin-bottom:.6rem}
-        .price-line{font-weight:400;color:#1e40af}
-        .status-badge{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600}
-        .status-avail{background:#dcfce7;color:#166534}
-        .status-sold{background:#fee2e2;color:#991b1b}
-        .sold-by {
-  font-size: 0.85rem;
-  color: var(--text);
-  opacity: 0.8;
-  margin-top: 4px;
-  font-style: italic;
-  .sold-at {
-  font-size: 0.75rem;
-  color: var(--text);
-  opacity: 0.6;
-  margin-top: 2px;
-}
-          
-}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        body {
+            background: #f8f9fa;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0;
+        }
 
-        .load-more{text-align:center;margin:1rem 0 2rem}
-        .hidden{display:none !important}
-    </style>
-    <!-- Lightbox - Click Image to Enlarge -->
-    <style>
-        .lightbox {
-            display: none;
-            position: fixed;
-            z-index: 9999;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            align-items: center;
-            justify-content: center;
-        }
-        .lightbox.active {
-            display: flex;
-        }
-        .lightbox img {
-            max-width: 90%;
-            max-height: 85vh;
-            border-radius: 4px;
-        }
-        .lightbox-close {
-            position: absolute;
-            top: 20px;
-            right: 30px;
+        /* ===== HEADER BLUE BOX ===== */
+        .header {
+            background: linear-gradient(90deg, #4285f4 0%, #2b7de9 100%);
             color: white;
-            font-size: 40px;
-            font-weight: bold;
+            padding: 16px 20px;
+            border-radius: 0 0 12px 12px;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header h1::before {
+            content: "💰";
+        }
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* ===== STATS ROW ===== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+        .stat-box {
+            background: white;
+            border-radius: 8px;
+            padding: 14px 8px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .stat-num {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* ===== FILTERS CONTAINER ===== */
+        .container {
+            padding: 0 16px;
+        }
+
+        /* Row 1: Search by artist name — All Artists */
+        .filter-row-1 {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .search-wide {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        select {
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
             cursor: pointer;
         }
+
+        /* Row 2: Search Title — All Locations — All Status — All Prices */
+        .filter-row-2 {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-short {
+            flex: 1;
+            min-width: 140px;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .export-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .export-btn::before {
+            content: "⬇";
+        }
+
+        .results-text {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+        .artworks-heading {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 16px;
+        }
+
+        /* ===== ARTWORKS GRID — 2 COLUMNS ===== */
+        .artworks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .art-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .art-image {
+            width: 100%;
+            height: 200px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 18px;
+        }
+        .art-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .art-details {
+            padding: 14px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .art-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .available-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0fdf4;
+            color: #16a34a;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+        .sold-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+        .available-tag::before, .sold-tag::before {
+            font-weight: bold;
+        }
+        .available-tag::before { content: "✓"; }
+        .sold-tag::before { content: "✕"; }
     </style>
 </head>
-    
 <body>
-<div id="lightbox" class="lightbox" onclick="closeLightbox()">
-    <span class="lightbox-close">&times;</span>
-    <img id="lightbox-img" src="" alt="Enlarged view">
+
+<!-- === HEADER === -->
+<div class="header">
+    <h1>VAM Artwork</h1>
+    <p>Artwork Inventory</p>
 </div>
 
-<script>
-function openLightbox(src) {
-    document.getElementById('lightbox-img').src = src;
-    document.getElementById('lightbox').classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('active');
-    document.body.style.overflow = '';
-}
-</script>
-<!-- End Lightbox Code -->
+<!-- === STATS === -->
+<div class="stats">
+    <div class="stat-box">
+        <div class="stat-num" id="totalArtworks">0</div>
+        <div class="stat-label">Total Artworks</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="availableCount">0</div>
+        <div class="stat-label">Available</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="soldCount">0</div>
+        <div class="stat-label">Sold</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-num" id="artistCount">0</div>
+        <div class="stat-label">Artists</div>
+    </div>
+</div>
 
-    
-<header>
-    <h1>🎨 VAM Artwork</h1>
-    <p>33 Artists • 99+ Works Added So Far</p>
-</header>
-
-<div class="stats-bar">
-  <div class="stat-card" onclick="openArtistList()" style="cursor:pointer; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
-    <div class="stat-num" id="statArtists">33</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-num" id="statTotal">99</div>
-    <div>Artworks</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-num" id="statInLoc">98</div>
-    <div>Available</div>
-  </div>
-  <div class="stat-card" onclick="showSoldList()" style="cursor:pointer;">
-    <div class="stat-num" id="statSold">0</div>
-    <div>Sold</div>
-  </div>
-
-<div class="search-bar">
-    <input type="text" id="searchInput" placeholder="Search by artist name...">
-    <select id="artistFilter">
-        <option value="">— All Artists —</option>
-        <option value="A03">Ariel Frayna</option>
+<!-- === FILTERS === -->
+<div class="container">
+    <!-- Row 1 -->
+    <div class="filter-row-1">
+        <input type="text" class="search-wide" id="artistSearch" placeholder="Search by artist name...">
+        <select id="artistFilter">
+            <option value="">— All Artists —</option>
+            <option value="A03">Ariel Frayna</option>
             <option value="A04">Allan Neponico Escober</option>
             <option value="A31">Bernardo Glomar</option>
             <option value="A05">Cheyzer Manalo</option>
@@ -167,42 +275,43 @@ function closeLightbox() {
             <option value="A28">Thomas Daquig</option>
             <option value="A29">Win Castillo</option>
             <option value="A30">Yhana Dela Paz</option>
-    </select>
+        </select>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="filter-row-2">
+        <input type="text" class="search-short" id="titleSearch" placeholder="Search Title, Medium, Size...">
+        <select id="locationFilter">
+            <option value="">— All Locations —</option>
+            <option value="Palm Grills">Palm Grills</option>   
+            <option value="Katarungan">Katarungan</option>    
+            <option value="Ayala Feliz">Ayala Feliz</option>  
+            <option value="Century City">Century City</option> 
+            <option value="Southwoods">Southwoods</option>    
+            <option value="Cable">Cable</option>
+        </select>
+        <select id="statusFilter">
+            <option value="">— All Status —</option>
+            <option value="false">Available</option>
+            <option value="true">Sold</option>
+        </select>
+        <select id="priceFilter">
+            <option value="">— All Prices —</option>
+            <option value="AP">AP Price</option>
+            <option value="GP">GP Price</option>
+        </select>
+        <button class="export-btn" onclick="exportData()">Export All</button>
+    </div>
+
+    <div class="results-text" id="resultsText">Showing all artworks</div>
+    <div class="artworks-heading">Artworks</div>
+
+    <!-- === ARTWORKS GRID === -->
+    <div class="artworks-grid" id="artworkGrid"></div>
 </div>
 
-<div class="filters">
-    <input type="text" id="searchTitle" placeholder="Search Title, Medium, Size...">
-    <select id="locationFilter">
-        <option value="">— All Locations —</option>
-       <option value="Palm Grills">Palm Grills</option>   ✅ CORRECT
-        <option value="Katarungan">Katarungan</option>    ✅ CORRECT
-        <option value="Ayala Feliz">Ayala Feliz</option>  ✅ CORRECT
-        <option value="Century City">Century City</option> ✅ CORRECT
-        <option value="Southwoods">Southwoods</option>    ✅ CORRECT
-        <option value="Cable">Cable</option>              ✅ CORRECT
-    </select>
-    <select id="statusFilter">
-        <option value="">— All Status —</option>
-        <option value="available">Available</option>
-        <option value="sold">Sold</option>
-    </select>
-    <select id="priceFilter">
-        <option value="">— All Prices —</option>
-        <option value="AP">AP Price</option>
-        <option value="GP">GP Price</option>
-    </select>
-    <button id="exportBtn" class="btn-gray">Export All</button>
-<button onclick="openAddForm()" style="background:#dc2626; color:white; border:none; padding:0.5rem 1rem; border-radius:6px; cursor:pointer; font-weight:500; margin-left:0.5rem;">➕ Add New Artwork</button>
-</div>
-
-<p style="margin-bottom:.8rem;color:#6b7280">Showing <span id="showingCount">0</span> of <span id="filteredCount">0</span> matching artworks</p>
-<h3 style="margin-bottom:.8rem">Artworks</h3>
-<div class="artworks-grid" id="artworksGrid"></div>
-<div class="load-more" id="loadMoreWrap">
-    <button id="loadMoreBtn">Load More</button>
-</div>
-
-<script>let artworks = [
+<script>
+const artworks = [
     {"id":"AW001","artistId":"A01","artistName":"Patrick H C Naval","title":"Untitled","medium":"Acrylic On Canvas","size":"24\" x 36\"","year":2022,"photo":"images/AW001.jpg","priceAP":"60,000","priceGP":"0.00","location":"House","sold":false},
     {"id":"AW002","artistId":"A01","artistName":"Patrick H C Naval","title":"Orasyon","medium":"Acrylic On Canvas","size":"48\" x 48\"","year":2022,"photo":"images/AW002.jpg","priceAP":"120,000","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW003","artistId":"A01","artistName":"Patrick H C Naval","title":"Parachute","medium":"Acrylic On Canvas","size":"22\" x 34\"","year":2022,"photo":"images/AW003.jpg","priceAP":"0.00","priceGP":"45,000","location":"ABC","sold":false},
@@ -296,7 +405,7 @@ function closeLightbox() {
     {"id":"AW091","artistId":"A02","artistName":"Richard Buxani","title":"Golden Harmony","medium":"Copper, Brass & Steel","size":"21\" x 18\" x 12\"","year":2024,"photo":"images/AW091.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW092","artistId":"A02","artistName":"Richard Buxani","title":"Serenity","medium":"Copper, Brass & Steel","size":"23\" x 19\" x 14\"","year":2024,"photo":"images/AW092.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW093","artistId":"A02","artistName":"Richard Buxani","title":"Victory","medium":"Copper, Brass & Steel","size":"30\" x 25\" x 18\"","year":2025,"photo":"images/AW093.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
-    {"id":"AW094","artistId":"A02","artistName":"Richard Buxani","title":"Dream Weaver","medium":"Copper, Brass & Steel","size":"17\" x 14\" x 10\"","year":2025,"photo":"images/AW094.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
+    {"id":"AW094","artistId":"A02","artistName":"Richard Buxani","title":"Dream
     {"id":"AW095","artistId":"A02","artistName":"Richard Buxani","title":"Guardian","medium":"Copper, Brass & Steel","size":"27\" x 22\" x 16\"","year":2024,"photo":"images/AW095.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW096","artistId":"A02","artistName":"Richard Buxani","title":"Whispering Wind","medium":"Copper, Brass & Steel","size":"15\" x 13\" x 9\"","year":2025,"photo":"images/AW096.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
     {"id":"AW097","artistId":"A02","artistName":"Richard Buxani","title":"Eagle's Flight","medium":"Copper, Brass & Steel","size":"32\" x 27\" x 19\"","year":2025,"photo":"images/AW097.jpg","priceAP":"0.00","priceGP":"0.00","location":"ABC","sold":false},
@@ -328,129 +437,128 @@ function closeLightbox() {
     {"id":"AW123","artistId":"A35","artistName":"David Gaston Justimbaste","title":"","medium":"Acrylic On Canvas","size":"48\" x 92\"","year":2023,"photo":"images/AW123.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW124","artistId":"A35","artistName":"David Gaston Justimbaste","title":"Mama Pahungi Pa Po","medium":"Acrylic On Canvas","size":"20\" x 20\"","year":2022,"photo":"images/AW124.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
     {"id":"AW125","artistId":"A35","artistName":"David Gaston Justimbaste","title":"Kabayo Kabaynan","medium":"Acrylic On Canvas","size":"20\" x 20\"","year":2022,"photo":"images/AW125.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
-    {"id":"AW126","artistId":"A35","artistName":"David Gaston Justimbaste","title":"Ikot Ikot Sa Payong","medium":"Acrylic On Canvas","size":"30\" x 36\"","year":2022,"photo":"images/AW126.jpg","priceAP":"0.00","priceGP":"0
-    {"id":"AW127","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW127.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW128","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW128.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW129","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW129.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW130","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW130.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW131","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW131.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW132","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW132.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW133","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW133.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW134","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW134.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW135","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW135.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW136","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW136.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW137","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW137.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW138","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW138.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW139","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW139.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW140","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW140.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW141","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW141.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW142","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW142.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW143","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW143.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW144","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW144.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW145","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW145.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW146","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW146.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW147","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW147.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW148","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW148.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW149","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW149.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW150","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW150.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW151","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW151.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW152","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW152.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW153","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW153.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW154","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW154.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW155","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW155.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW156","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW156.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW157","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW157.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW158","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW158.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW159","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW159.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW160","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW160.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW161","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW161.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW162","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW162.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW163","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW163.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW164","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW164.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW165","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW165.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW166","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW166.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW167","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW167.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW168","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW168.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW169","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW169.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW170","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW170.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW171","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW171.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW172","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW172.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW173","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW173.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW174","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW174.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW175","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW175.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW176","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW176.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW177","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW177.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW178","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW178.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW179","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW179.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW180","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW180.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW181","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW181.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW182","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW182.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW183","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW183.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW184","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW184.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW185","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW185.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW186","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW186.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW187","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW187.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW188","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW188.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW189","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW189.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW190","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW190.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW191","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW191.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW192","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW192.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW193","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW193.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW194","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW194.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW195","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW195.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW196","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW196.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW197","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW197.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW198","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW198.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW199","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW199.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW200","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW200.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW201","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW201.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW202","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW202.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW203","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW203.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW204","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW204.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW205","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW205.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW206","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW206.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW207","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW207.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW208","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW208.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW209","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW209.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW210","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW210.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW211","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW211.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW212","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW212.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW213","artistId":"","artistName":"","title":"","medium":"","size
-    {"id":"AW213","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW213.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW214","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW214.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW215","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW215.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW216","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW216.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW217","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW217.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW218","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW218.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW219","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW219.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW220","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW220.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW221","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW221.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW222","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW222.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW223","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW223.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW224","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW224.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW225","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW225.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW226","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW226.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW227","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW227.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW228","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW228.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW229","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW229.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW230","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW230.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW231","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW231.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW232","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW232.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW233","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW233.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW234","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW234.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW235","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW235.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW236","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW236.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW237","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW237.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW238","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW238.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW239","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW239.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW240","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW240.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW241","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW241.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW242","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW242.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW243","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW243.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW244","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW244.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW245","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW245.jpg","priceAP":"","priceGP":"","location":"","sold":false},
-    {"id":"AW246","artistId":"","artistName":"","title":"","medium":"","size":"","year":,"photo":"images/AW246.jpg","priceAP":"","priceGP":"","location":"","sold":false}
-]; 
+    {"id":"AW126","artistId":"A35","artistName":"David Gaston Justimbaste","title":"Ikot Ikot Sa Payong","medium":"Acrylic On Canvas","size":"30\" x 36\"","year":2022,"photo":"images/AW126.jpg","priceAP":"0.00","priceGP":"0.00","location":"","sold":false},
+    {"id":"AW127","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW127.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW128","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW128.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW129","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW129.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW130","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW130.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW131","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW131.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW132","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW132.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW133","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW133.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW134","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW134.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW135","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW135.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW136","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW136.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW137","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW137.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW138","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW138.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW139","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW139.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW140","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW140.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW141","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW141.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW142","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW142.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW143","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW143.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW144","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW144.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW145","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW145.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW146","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW146.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW147","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW147.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW148","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW148.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW149","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW149.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW150","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW150.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW151","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW151.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW152","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW152.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW153","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW153.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW154","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW154.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW155","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW155.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW156","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW156.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW157","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW157.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW158","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW158.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW159","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW159.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW160","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW160.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW161","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW161.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW162","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW162.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW163","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW163.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW164","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW164.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW165","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW165.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW166","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW166.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW167","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW167.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW168","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW168.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW169","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW169.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW170","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW170.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW171","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW171.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW172","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW172.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW173","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW173.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW174","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW174.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW175","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW175.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW176","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW176.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW177","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW177.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW178","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW178.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW179","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW179.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW180","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW180.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW181","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW181.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW182","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW182.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW183","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW183.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW184","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW184.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW185","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW185.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW186","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW186.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW187","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW187.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW188","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW188.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW189","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW189.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW190","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW190.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW191","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW191.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW192","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW192.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW193","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW193.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW194","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW194.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW195","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW195.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW196","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW196.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW197","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW197.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW198","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW198.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW199","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW199.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW200","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW200.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW201","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW201.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW202","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW202.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW203","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW203.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW204","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW204.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW205","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW205.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW206","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW206.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW207","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW207.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW208","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW208.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW209","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW209.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW210","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW210.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW211","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW211.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW212","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW212.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW213","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW213.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW214","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW214.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW215","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW215.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW216","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW216.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW217","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW217.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW218","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW218.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW219","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW219.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW220","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW220.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW221","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW221.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW222","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW222.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW223","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW223.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW224","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW224.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW225","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW225.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW226","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW226.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW227","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW227.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW228","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW228.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW229","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW229.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW230","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW230.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW231","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW231.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW232","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW232.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW233","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW233.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW234","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW234.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW235","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW235.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW236","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW236.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW237","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW237.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW238","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW238.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW239","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW239.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW240","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW240.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW241","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW241.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW242","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW242.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW243","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW243.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW244","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW244.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW245","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW245.jpg","priceAP":"","priceGP":"","location":"","sold":false},
+    {"id":"AW246","artistId":"","artistName":"","title":"","medium":"","size":"","year":"","photo":"images/AW246.jpg","priceAP":"","priceGP":"","location":"","sold":false}
+]
      
 let currentPage = 0;
 const ITEMS_PER_PAGE = 12;
