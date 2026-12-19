@@ -575,10 +575,10 @@ function updateStats() {
     const uniqueArtists = new Set(artworks.map(a => a.artistId)).size;
     const total = artworks.length;
     const sold = artworks.filter(a => a.sold).length;
-    document.getElementById('statArtists').textContent = uniqueArtists;
-    document.getElementById('statTotal').textContent = total;
-    document.getElementById('statInLoc').textContent = total - sold;
-    document.getElementById('statSold').textContent = sold;
+    document.getElementById('artistCount').textContent = uniqueArtists;
+    document.getElementById('totalArtworks').textContent = total;
+    document.getElementById('availableCount').textContent = total - sold;
+    document.getElementById('soldCount').textContent = sold;
 }
 
 function attachEvents() {
