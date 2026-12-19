@@ -917,6 +917,123 @@ function filterArtistList() {
     </div>
   </div>
 </div>
+<script>
+const artworksPerPage = 20;
+let currentOffset = 0;
+let filtered = [...artworks];
+
+function makeCard(art) {
+  const statusClass = art.sold ? 'sold' : 'avail';
+  const statusText = art.sold ? 'Sold' : 'Available';
+  const priceLine = art.priceAP && art.priceAP !== '0.00' 
+    ? `AP ₱${art.priceAP}` 
+    : (art.priceGP && art.priceGP !== '0.00' ? `GP ₱${art.priceGP}` : 'Price on request');
+  
+  return `
+    <div class="artwork-card ${art.sold ? 'sold' : ''}">
+      <div class="artwork-img" onclick="openLightbox('${art.photo}')">
+        <img src="${art.photo}" alt="${art.title}" onerror="this.style.display='none'; this.parentElement.innerHTML='📷 Image not uploaded';">
+      </div>
+      <div class="artwork-body">
+        <div class="artwork-title">${art.title || 'Untitled'}</div>
+        <div class="artwork-meta">
+          <div><strong>${art.artistName}</strong></div>
+          <div>${art.medium || ''}</div>
+          <div>${art.size || ''}${art.year ? ' • ' + art.year : ''}</div>
+          <div class="price-line">${priceLine}</div>
+          <div>📍 ${art.location || 'Location not specified'}</div>
+        </div>
+        <span class="status-badge status-${statusClass}">${statusText}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderMore() {
+  const grid = document.getElementById('artworksGrid');
+  const slice = filtered.slice(currentOffset, currentOffset + artworksPerPage);
+  
+  slice.forEach(art => {
+    grid.innerHTML += makeCard(art);
+  });
+  
+  currentOffset += slice.length;
+  
+  document.getElementById('loadMoreWrap').style.display = 
+    currentOffset >= filtered.length ? 'none' : 'block';
+  
+  updateCounts();
+  updateStats();
+}
+
+function updateCounts() {
+  document.getElementById('showingCount').textContent = Math.min(currentOffset, filtered.length);
+  document.getElementById('filteredCount').textContent = filtered.length;
+}
+
+function updateStats() {
+  const total = artworks.length;
+  const sold = artworks.filter(a => a.sold).length;
+  const avail = total - sold;
+  const uniqueArtists = [...new Set(artworks.map(a => a.artistId))].length;
+  
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statInLoc').textContent = avail;
+  document.getElementById('statSold').textContent = sold;
+  document.getElementById('statArtists').textContent = uniqueArtists;
+}
+
+function applyFilters() {
+  const searchText = document.getElementById('searchInput').value.toLowerCase();
+  const titleSearch = document.getElementById('searchTitle').value.toLowerCase();
+  const artistVal = document.getElementById('artistFilter').value;
+  const locVal = document.getElementById('locationFilter').value;
+  const statusVal = document.getElementById('statusFilter').value;
+  
+  filtered = artworks.filter(art => {
+    if (searchText && !art.artistName.toLowerCase().includes(searchText)) return false;
+    if (titleSearch) {
+      const hay = (art.title + ' ' + art.medium + ' ' + art.size).toLowerCase();
+      if (!hay.includes(titleSearch)) return false;
+    }
+    if (artistVal && art.artistId !== artistVal) return false;
+    if (locVal && art.location !== locVal) return false;
+    if (statusVal === 'available' && art.sold) return false;
+    if (statusVal === 'sold' && !art.sold) return false;
+    return true;
+  });
+  
+  currentOffset = 0;
+  document.getElementById('artworksGrid').innerHTML = '';
+  renderMore();
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const headers = ['ID','Artist','Title','Medium','Size','Year','AP Price','GP Price','Location','Status'];
+  const rows = filtered.map(a => [
+    a.id, a.artistName, a.title || 'Untitled', a.medium || '', a.size || '',
+    a.year || '', a.priceAP || '', a.priceGP || '', a.location || '',
+    a.sold ? 'Sold' : 'Available'
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'artworks-export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('searchTitle').addEventListener('input', applyFilters);
+document.getElementById('artistFilter').addEventListener('change', applyFilters);
+document.getElementById('locationFilter').addEventListener('change', applyFilters);
+document.getElementById('statusFilter').addEventListener('change', applyFilters);
+document.getElementById('loadMoreBtn').addEventListener('click', renderMore);
+
+renderMore();
+</script>
 
 </body>
 </html>
