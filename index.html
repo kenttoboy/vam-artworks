@@ -823,6 +823,23 @@ function saveNewArtwork(e) {
   
   alert('✅ Artwork added successfully!\n\n📌 Artwork ID: ' + newArt.id + '\n📸 Don\'t forget to upload: ' + newArt.id + '.jpg to your GitHub images folder');
 }
+    
+// === Close Artist List Modal ===
+function closeArtistList() {
+  document.getElementById('artistListModal').style.display = 'none';
+}
+
+// === Search & Filter Artist List ===
+function filterArtistList() {
+  const search = document.getElementById('artistSearchInput').value.toLowerCase();
+  const container = document.getElementById('artistListContainer');
+  const artists = [...new Set(artworks.map(a => a.artistName))].sort();
+  
+  container.innerHTML = artists
+    .filter(name => name.toLowerCase().includes(search))
+    .map(name => `<div style="padding:0.5rem 0; border-bottom:1px solid #eee;">${name}</div>`)
+    .join('');
+}
 
 </script>
 
