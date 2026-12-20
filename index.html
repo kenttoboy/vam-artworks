@@ -731,16 +731,33 @@ function toggleSold(artworkId) {
 
 
 // === Remember saved status when page opens ===
+// ✅ NEW — use full saved data
 const saved = localStorage.getItem('vamArtworks');
 if (saved) {
   try {
     const savedData = JSON.parse(saved);
+    // Merge: keep original data, but use saved version if exists
+    const merged = [];
     savedData.forEach(savedArt => {
       const original = artworks.find(a => a.id === savedArt.id);
-      if (original) original.sold = savedArt.sold;
+      if (original) {
+        Object.assign(original, savedArt); // merge ALL fields, not just .sold
+        merged.push(original);
+      } else {
+        merged.push(savedArt); // include newly added artworks too!
+      }
     });
-  } catch(e) {}
+    // Add any original artworks not in saved (new additions)
+    artworks.forEach(a => {
+      if (!merged.find(m => m.id === a.id)) merged.unshift(a);
+    });
+    artworks.length = 0;
+    artworks.push(...merged);
+  } catch(e) {
+    console.warn('Could not load saved data:', e);
+  }
 }
+
 
 document.addEventListener('DOMContentLoaded', init);
 
