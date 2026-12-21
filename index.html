@@ -702,15 +702,16 @@ function renderArtworks(reset = false) {
                 <img src="${art.photo}" alt="Artwork" onclick="openLightbox(this.src)">
             </div>
             <div class="artwork-body">
-                <div class="artwork-title">${art.title || 'Untitled'}</div>
+               <div class="artwork-title"><strong>${art.title || 'Untitled'}</strong></div>
                 <div class="artwork-meta">
                     <div><strong>Artist:</strong> ${art.artistName}</div>
                     <div><strong>Medium:</strong> ${art.medium || 'N/A'}</div>
                     <div><strong>Size:</strong> ${art.size || 'N/A'}</div>
                     <div><strong>Year:</strong> ${art.year || 'N/A'}</div>
                     <div class="price-line">
-                        AP: ₱${art.priceAP}<br>
-                        GP: ₱${art.priceGP}
+                        <strong>AP:</strong> ₱${art.priceAP}<br>
+                        <strong>GP:</strong> ₱${art.priceGP}
+
                     </div>
                 </div>
                 <div><strong>Location:</strong> ${art.location}</div>
