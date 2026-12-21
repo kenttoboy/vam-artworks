@@ -202,6 +202,37 @@
         }
         .available-tag::before { content: "✓"; }
         .sold-tag::before { content: "✕"; }
+   /* ===== TOP BUTTONS — MATCH PICTURE 2 EXACTLY ===== */
+.top-buttons {
+    display: flex;
+    gap: 10px;
+    margin: 0 16px 16px;
+    flex-wrap: wrap;
+}
+.top-btn {
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.btn-green {
+    background: #22c55e;
+    color: white;
+}
+.btn-blue {
+    background: #3b82f6;
+    color: white;
+}
+.btn-gray {
+    background: #4b5563;
+    color: white;
+}
+.top-btn:hover {
+    opacity: 0.9;
+}
+
     </style>
 </head>
 <body>
@@ -235,8 +266,8 @@
 <!-- === TOP BUTTONS === -->
 <div class="top-buttons">
     <button class="top-btn btn-green" onclick="openAddForm()">➕ Add New Artwork</button>
-    <button class="top-btn btn-purple" onclick="showSoldList()">📋 Sold History</button>
-    <button class="top-btn btn-gray" onclick="document.getElementById('artistListModal').style.display='flex'">🎨 Artist List</button>
+    <button class="top-btn btn-blue" onclick="showSoldList()">📋 Sold History</button>
+    <button class="top-btn btn-gray" onclick="openArtistList()">🎨 Artist List</button>
 </div>
 
 <!-- === FILTERS === -->
