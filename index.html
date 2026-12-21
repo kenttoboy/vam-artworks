@@ -895,6 +895,42 @@ function filterArtistList() {
     .join('');
 }
 
+// ===== LIGHTBOX — Click Image to View Fullscreen =====
+function openLightbox(photoSrc) {
+    const lightbox = document.createElement('div');
+    lightbox.style.cssText = `
+        position: fixed; top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: rgba(0,0,0,0.9);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 9999; cursor: pointer;
+    `;
+    lightbox.onclick = () => lightbox.remove();
+    
+    const img = document.createElement('img');
+    img.src = photoSrc;
+    img.style.cssText = `
+        max-width: 90vw; max-height: 90vh;
+        border-radius: 4px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    `;
+    
+    const closeBtn = document.createElement('span');
+    closeBtn.textContent = '✕';
+    closeBtn.style.cssText = `
+        position: absolute; top: 20px; right: 30px;
+        color: white; font-size: 30px; font-weight: bold;
+        cursor: pointer; font-family: sans-serif;
+    `;
+    closeBtn.onclick = (e) => { e.stopPropagation(); lightbox.remove(); };
+    
+    lightbox.appendChild(img);
+    lightbox.appendChild(closeBtn);
+    document.body.appendChild(lightbox);
+}
+</script>
+
+    
 </script>
 
 <!-- SOLD HISTORY LIST MODAL -->
