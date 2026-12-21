@@ -77,9 +77,11 @@
             gap: 10px;
             margin-bottom: 12px;
             align-items: center;
+            flex-wrap: wrap;
         }
         .search-wide {
             flex: 1;
+            min-width: 180px;
             padding: 9px 12px;
             border: 1px solid #d1d5db;
             border-radius: 6px;
@@ -144,13 +146,17 @@
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 20px;
         }
-        .art-card {
+        .artwork-card {
             background: white;
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: opacity 0.2s;
         }
-        .art-image {
+        .artwork-card.sold {
+            opacity: 0.75;
+        }
+        .artwork-img {
             width: 100%;
             height: 200px;
             background: #e5e7eb;
@@ -158,50 +164,97 @@
             align-items: center;
             justify-content: center;
             color: #9ca3af;
-            font-size: 18px;
+            font-size: 16px;
+            cursor: pointer;
         }
-        .art-image img {
+        .artwork-img img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
-        .art-details {
+        .artwork-body {
             padding: 14px;
             font-size: 13px;
             line-height: 1.7;
         }
-        .art-title {
+        .artwork-title {
             font-size: 15px;
             font-weight: 600;
             margin-bottom: 8px;
         }
-        .available-tag {
+        .price-line {
+            font-weight: 500;
+            color: #2563eb;
+        }
+        .status-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .status-avail {
             background: #f0fdf4;
             color: #16a34a;
-            font-size: 12px;
-            padding: 3px 8px;
-            border-radius: 10px;
-            margin-top: 8px;
         }
-        .sold-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
+        .status-sold {
             background: #fef2f2;
             color: #dc2626;
-            font-size: 12px;
-            padding: 3px 8px;
-            border-radius: 10px;
-            margin-top: 8px;
         }
-        .available-tag::before, .sold-tag::before {
-            font-weight: bold;
+        .sold-by, .sold-at {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 2px;
         }
-        .available-tag::before { content: "✓"; }
-        .sold-tag::before { content: "✕"; }
+        .load-more-wrap {
+            text-align: center;
+            margin: 24px;
+        }
+        .load-more-wrap.hidden {
+            display: none;
+        }
+        .load-more-btn {
+            background: white;
+            border: 1px solid #d1d5db;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .load-more-btn:hover {
+            background: #f3f4f6;
+        }
+        .top-buttons {
+            display: flex;
+            gap: 8px;
+            margin: 0 16px 16px;
+            flex-wrap: wrap;
+        }
+        .top-btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-green {
+            background: #16a34a;
+            color: white;
+        }
+        .btn-purple {
+            background: #3752ca;
+            color: white;
+        }
+        .btn-gray {
+            background: #6b7280;
+            color: white;
+        }
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
@@ -215,28 +268,35 @@
 <!-- === STATS === -->
 <div class="stats">
     <div class="stat-box">
-        <div class="stat-num" id="totalArtworks">0</div>
+        <div class="stat-num" id="statTotal">0</div>
         <div class="stat-label">Total Artworks</div>
     </div>
     <div class="stat-box">
-        <div class="stat-num" id="availableCount">0</div>
+        <div class="stat-num" id="statInLoc">0</div>
         <div class="stat-label">Available</div>
     </div>
     <div class="stat-box">
-        <div class="stat-num" id="soldCount">0</div>
+        <div class="stat-num" id="statSold">0</div>
         <div class="stat-label">Sold</div>
     </div>
     <div class="stat-box">
-        <div class="stat-num" id="artistCount">0</div>
+        <div class="stat-num" id="statArtists">0</div>
         <div class="stat-label">Artists</div>
     </div>
+</div>
+
+<!-- === TOP BUTTONS === -->
+<div class="top-buttons">
+    <button class="top-btn btn-green" onclick="openAddForm()">➕ Add New Artwork</button>
+    <button class="top-btn btn-purple" onclick="showSoldList()">📋 Sold History</button>
+    <button class="top-btn btn-gray" onclick="document.getElementById('artistListModal').style.display='flex'">🎨 Artist List</button>
 </div>
 
 <!-- === FILTERS === -->
 <div class="container">
     <!-- Row 1 -->
     <div class="filter-row-1">
-        <input type="text" class="search-wide" id="artistSearch" placeholder="Search by artist name...">
+        <input type="text" class="search-wide" id="searchInput" placeholder="🔍 Search by artist name...">
         <select id="artistFilter">
             <option value="">— All Artists —</option>
             <option value="A03">Ariel Frayna</option>
@@ -280,7 +340,7 @@
 
     <!-- Row 2 -->
     <div class="filter-row-2">
-        <input type="text" class="search-short" id="titleSearch" placeholder="Search Title, Medium, Size...">
+        <input type="text" class="search-short" id="searchTitle" placeholder="🔍 Search Title, Medium, Size...">
         <select id="locationFilter">
             <option value="">— All Locations —</option>
             <option value="Palm Grills">Palm Grills</option>   
@@ -289,26 +349,70 @@
             <option value="Century City">Century City</option> 
             <option value="Southwoods">Southwoods</option>    
             <option value="Cable">Cable</option>
+            <option value="ABC">ABC</option>
+            <option value="House">House</option>
         </select>
         <select id="statusFilter">
             <option value="">— All Status —</option>
-            <option value="false">Available</option>
-            <option value="true">Sold</option>
+            <option value="available">Available</option>
+            <option value="sold">Sold</option>
         </select>
         <select id="priceFilter">
             <option value="">— All Prices —</option>
-            <option value="AP">AP Price</option>
-            <option value="GP">GP Price</option>
+            <option value="AP">AP Price Only</option>
+            <option value="GP">GP Price Only</option>
         </select>
-        <button class="export-btn" onclick="exportData()">Export All</button>
+        <button class="export-btn" id="exportBtn">Export</button>
     </div>
 
-    <div class="results-text" id="resultsText">Showing all artworks</div>
+    <div class="results-text">Showing <span id="showingCount">0</span> of <span id="filteredCount">0</span> results</div>
     <div class="artworks-heading">Artworks</div>
 
     <!-- === ARTWORKS GRID === -->
-    <div class="artworks-grid" id="artworkGrid"></div>
+    <div class="artworks-grid" id="artworksGrid"></div>
+
+    <!-- Load More -->
+    <div class="load-more-wrap" id="loadMoreWrap">
+        <button class="load-more-btn" id="loadMoreBtn">Load More</button>
+    </div>
 </div>
+
+<!-- SOLD HISTORY LIST MODAL -->
+<div id="soldListModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:white; border-radius:12px; max-width:500px; width:100%; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="background:#4285f4; color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:1.1rem;">📋 Sold Artworks History</h3>
+            <button onclick="closeSoldList()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="soldListContent" style="padding:1rem 1.5rem; overflow-y:auto; flex:1;"></div>
+    </div>
+</div>
+
+<!-- ADD NEW ARTWORK FORM MODAL -->
+<div id="addArtworkModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1001; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:white; border-radius:12px; max-width:450px; width:100%; max-height:90vh; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="background:#3752ca; color:white; padding:1rem 1.5rem; display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:1.1rem;">➕ Add New Artwork</h3>
+            <button onclick="closeAddForm()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div style="padding:1rem 1.5rem; overflow-y:auto;">
+            <form id="addArtworkForm" onsubmit="saveNewArtwork(event)">
+                <div style="margin-bottom:0.85rem;">
+                    <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Artwork ID</label>
+                    <input type="text" id="newId" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+                </div>
+                <div style="margin-bottom:0.85rem;">
+                    <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Artist Name</label>
+                    <input type="text" id="newArtist" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+                </div>
+                <div style="margin-bottom:0.85rem;">
+                    <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Title</label>
+                    <input type="text" id="newTitle" required style="width:100%; padding:0.6rem; border:1px solid #ddd; border-radius:6px;">
+                </div>
+                <div style="margin-bottom:0.85rem;">
+                    <label style="display:block; font-weight:500; margin-bottom:0.25rem; font-size:0.9rem;">Medium</label>
+                    <input type="
+
 
 <script>
 const artworks = [
